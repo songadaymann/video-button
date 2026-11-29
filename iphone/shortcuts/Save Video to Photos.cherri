@@ -1,0 +1,53 @@
+#define name Save Video to Photos
+#define version 18.4
+#define color green
+#define glyph downloadArrow
+#define from sharesheet
+#define inputs url, text, webpage
+
+#include 'actions/web'
+#include 'actions/photos'
+#include 'actions/text'
+
+// Endpoint and personal credential are inserted only into the private build.
+const Endpoint = "__ENDPOINT__"
+const Links = getURLs(ShortcutInput)
+if !Links {
+    alert("Use the Share button on a video or its post, then choose Save Video to Photos.", "Share a video link")
+    stop()
+}
+const VideoURL = getFirstItem(Links)
+const CreatedResponse = jsonRequest("{Endpoint}/v1/jobs", "POST", {"url": "{VideoURL}"}, {"Authorization": "Bearer __TOKEN__"})
+const Created = getDictionary(CreatedResponse)
+const JobID = getValue(Created, "id")
+if !JobID {
+    const StartupErrorMessage = getValue(Created, "message")
+    alert("{StartupErrorMessage}", "Couldn't start this download")
+    stop()
+}
+showNotification("Keep this Shortcut running. The video will be saved directly into Photos.", "Downloading video", false)
+repeat _ for 240 {
+    const StatusResponse = downloadURL("{Endpoint}/v1/jobs/{JobID}", {"Authorization": "Bearer __TOKEN__"})
+    const Status = getDictionary(StatusResponse)
+    const StateValue = getValue(Status, "status")
+    @State = getText(StateValue)
+    if @State == "ready" {
+        const Video = downloadURL("{Endpoint}/v1/jobs/{JobID}/file", {"Authorization": "Bearer __TOKEN__"})
+        savePhoto(Video)
+        jsonRequest("{Endpoint}/v1/jobs/{JobID}", "DELETE", {}, {"Authorization": "Bearer __TOKEN__"})
+        showNotification("Your video is in Photos.", "Video saved", false)
+        stop()
+    }
+    if @State == "error" {
+        const DownloadErrorMessage = getValue(Status, "message")
+        alert("{DownloadErrorMessage}", "Couldn't save this video")
+        stop()
+    }
+    if @State == "cancelled" {
+        alert("The download was cancelled. Share the video link again to restart it.", "Download cancelled")
+        stop()
+    }
+    wait(2)
+}
+jsonRequest("{Endpoint}/v1/jobs/{JobID}", "DELETE", {}, {"Authorization": "Bearer __TOKEN__"})
+alert("The download took too long. Try sharing the link again, or choose a shorter video.", "Download timed out")

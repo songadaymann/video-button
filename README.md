@@ -4,6 +4,8 @@ A personal Chrome extension that adds **Download video** to visible video player
 
 Source: <https://github.com/songadaymann/video-button>. This is a locally installed extension, not a hosted app.
 
+There is also an optional [iPhone share-sheet version](iphone/README.md): an Apple Shortcut saves videos directly into Photos using your private Cloudflare downloader. It is separate from the Chrome extension and its local helper.
+
 ## Install on a Mac
 
 You need **Python 3.11+**, **Node.js 22+**, and **FFmpeg** (including ffprobe). With [Homebrew](https://brew.sh/):

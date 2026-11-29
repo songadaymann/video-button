@@ -1,0 +1,19 @@
+{
+  "name": "video-button-iphone",
+  "account_id": "a79a1faef6e8f94566f3320429d54006",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "containers": [{
+    "class_name": "VideoDownloader",
+    "image": "../container/Dockerfile",
+    "image_build_context": "../container",
+    "instance_type": "basic",
+    "max_instances": 1
+  }],
+  "durable_objects": { "bindings": [{ "name": "DOWNLOADER", "class_name": "VideoDownloader" }] },
+  "exports": { "VideoDownloader": { "type": "durable-object", "storage": "sqlite" } },
+  "kv_namespaces": [{ "binding": "INSTALL", "id": "68539924e19c4f51aced026c21921747" }]
+}
